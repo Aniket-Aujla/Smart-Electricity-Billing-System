@@ -5,151 +5,150 @@
 #include "customer.h"
 #include <conio.h>
 
+/* Reads one line. Returns 0 if it was too long for the buffer. */
+int readLine(char *buf, int size)
+{
+    int c, fits = 1;
+    size_t len;
+    if (fgets(buf, size, stdin) == NULL)
+    {
+        exit(0); /* input closed */
+    }
+    len = strlen(buf);
+    if (len > 0 && buf[len - 1] == '\n')
+    {
+        buf[len - 1] = '\0';
+    }
+    else
+    {
+        while ((c = getchar()) != '\n' && c != EOF)
+        {
+            fits = 0;
+        }
+    }
+    return fits;
+}
+
+/* Keeps asking until a whole number from min to max is typed. */
+int readInt(const char *prompt, int min, int max)
+{
+    char line[32], extra;
+    int value;
+    while (1)
+    {
+        printf("%s", prompt);
+        if (readLine(line, sizeof(line)) && sscanf(line, "%d %c", &value, &extra) == 1 && value >= min && value <= max)
+        {
+            return value;
+        }
+        printf("\n Invalid input. Enter a number from %d to %d.", min, max);
+    }
+}
+
+static void readText(const char *prompt, char *buf, int size)
+{
+    while (1)
+    {
+        printf("%s", prompt);
+        if (readLine(buf, size) && buf[0] != '\0')
+        {
+            return;
+        }
+        printf("\n Enter 1 to %d characters.", size - 1);
+    }
+}
+
+static int allDigits(const char *s)
+{
+    if (*s == '\0')
+    {
+        return 0;
+    }
+    for (; *s != '\0'; s++)
+    {
+        if (!isdigit((unsigned char)*s))
+        {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+static void readContact(char *contact)
+{
+    char line[32];
+    while (1)
+    {
+        printf("\n Enter contact number :");
+        if (readLine(line, sizeof(line)) && strlen(line) == 10 && allDigits(line))
+        {
+            strcpy(contact, line);
+            return;
+        }
+        printf("\n Contact number must be exactly 10 digits.");
+    }
+}
+
+static void readMeter(struct Customer *details, int i)
+{
+    char line[32];
+    int j;
+    while (1)
+    {
+        printf("\n Enter meter number :");
+        if (!readLine(line, sizeof(line)) || strlen(line) >= sizeof(details[i].meter_no) || !allDigits(line))
+        {
+            printf("\n Meter number must be 1 to %d digits.", (int)sizeof(details[i].meter_no) - 1);
+            continue;
+        }
+        for (j = 0; j < i; j++)
+        {
+            if (strcmp(line, details[j].meter_no) == 0)
+            {
+                break;
+            }
+        }
+        if (j < i)
+        {
+            printf("\n Meter number already exists! Try another.");
+            continue;
+        }
+        strcpy(details[i].meter_no, line);
+        return;
+    }
+}
+
 int registerCustomer(struct Customer *details, int *customers)
 {
-    int n, i, j, comp, digit, result, length, valid=1;
-    char cha;
+    int n, i;
     if (*customers >= 100)
     {
         printf("\n max. limit reached.....");
         return -1;
     }
-    else
+    n = readInt("\n How many customers you want to register :", 1, 100 - *customers);
+    for (i = *customers; i < *customers + n; i++)
     {
-        do
-        {
-            printf("\n How many customers you want to register :");
-            result = scanf("%d", &n);
-            if (result != 1)
-            {
-                printf("\nInvalid Input... Try Again...");
-                while ((cha = getchar()) != '\n' && cha != EOF)
-                    ;
-            }
-            else
-            {
-                if (n <= 0)
-                {
-                    printf("\n Invalid number...");
-                    return -1;
-                }
-                else
-                {
-                    if ((*customers + n) > 100)
-                    {
-                        printf("\n max. limit exceed......");
-                        return -1;
-                    }
-                    else
-                    {
-                        for (i = *customers; i < *customers + n; i++)
-                        {
-                            details[i].customer_id = 1001 + i;
-                            details[i].payment_status = 0;
-                            printf("\n Enter Customer's Name :");
-                            scanf("%19s", details[i].name);
-                            do
-                            {
-                                printf("\n Enter age :");
-                                result = scanf("%d", &details[i].age);
-                                if (result != 1)
-                                {
-                                    printf("\nInvalid Input... Try Again...");
-                                    while ((cha = getchar()) != '\n' && cha != EOF)
-                                        ;
-                                }
-                                else if (details[i].age < 18 || details[i].age > 100)
-                                {
-                                    printf("\n Invalid Age... Age must be 18-100...");
-                                }
-                            } while (result != 1 || details[i].age < 18 || details[i].age > 100);
-                            printf("\n Enter Customer's Address :");
-                            scanf("%49s", details[i].address);
-                            while ((cha = getchar()) != '\n' && cha != EOF)
-                                ;
-
-                            do
-                            {
-                                comp = 1;
-
-                                printf("\n Enter meter number :");
-                                fgets(details[i].meter_no, sizeof(details[i].meter_no), stdin);
-                                digit = 1;
-                                length = strlen(details[i].meter_no);
-                                if (details[i].meter_no[length - 1] != '\n')
-                                {
-                                    printf("\nMeter Number is more than 14 numbers... Try Again...");
-                                    while ((cha = getchar()) != '\n' && cha != EOF);
-                                    valid=0;
-                                }
-
-                                else
-                                {
-                                    if (details[i].meter_no[length - 1] == '\n')
-                                    {
-                                        valid=1;
-                                        details[i].meter_no[length - 1] = '\0';
-                                        length--;
-                                        
-                                    }
-                                    for (j = 0; j < length; j++)
-                                    {
-                                        if (isdigit(details[i].meter_no[j]) == 0)
-                                        {
-                                            digit = 0;
-                                            break;
-                                        }
-                                    }
-
-                                    for (j = 0; j < i; j++)
-                                    {
-                                        if (strcmp(details[i].meter_no, details[j].meter_no) == 0)
-                                        {
-                                            comp = 0;
-                                            printf("\n Meter number already exists! Try another.");
-                                            break;
-                                        }
-                                    }
-                                }
-
-                            } while (comp == 0 || digit == 0 || valid==0);
-                            do
-                            {
-                                printf("\n Enter contact number :");
-                                scanf("%10s", details[i].contact);
-                                while ((cha = getchar()) != '\n' && cha != EOF);
-                                digit = 1;
-
-                                for (j = 0; j < strlen(details[i].contact); j++)
-                                {
-                                    if (isdigit(details[i].contact[j]) == 0)
-                                    {
-                                        digit = 0;
-                                        break;
-                                    }
-                                }
-                            } while (strlen(details[i].contact) != 10 || digit == 0);
-                            details[i].previous_reading = 0;
-                            details[i].current_reading = 0;
-                            details[i].unit_consumed = 0;
-                            details[i].bill = 0;
-                            details[i].payment_status = 0;
-                        }
-                        *customers = *customers + n;
-                        return 0;
-                    }
-                }
-            }
-        } while (result != 1);
+        details[i].customer_id = 1001 + i;
+        readText("\n Enter Customer's Name :", details[i].name, sizeof(details[i].name));
+        details[i].age = readInt("\n Enter age :", 18, 100);
+        readText("\n Enter Customer's Address :", details[i].address, sizeof(details[i].address));
+        readMeter(details, i);
+        readContact(details[i].contact);
+        details[i].previous_reading = 0;
+        details[i].current_reading = 0;
+        details[i].unit_consumed = 0;
+        details[i].bill = 0;
+        details[i].payment_status = 0;
     }
-    return -1;
+    *customers = *customers + n;
+    return 0;
 }
 
 void searchCustomer(struct Customer *details, int customers)
 {
     int id, i, found = 0;
-    printf("\n Enter Customer Id :");
-    scanf("%d", &id);
+    id = readInt("\n Enter Customer Id :", 1, 1000000);
     for (i = 0; i < customers; i++)
     {
         if (details[i].customer_id == id)
@@ -184,52 +183,27 @@ void searchCustomer(struct Customer *details, int customers)
 
 int updateCustomer(struct Customer *details, int customers)
 {
-    int id, i, found = 0, choice, j, digit;
-    printf("\n Enter Customer Id :");
-    scanf("%d", &id);
+    int id, i, found = 0, choice;
+    id = readInt("\n Enter Customer Id :", 1, 1000000);
     for (i = 0; i < customers; i++)
     {
         if (details[i].customer_id == id)
         {
             found = 1;
-            printf("\n What do you want to update ? \n1. Name \n2. Age \n3. Address \n4. contact \n Enter your choice : ");
-            int result = scanf("%d", &choice);
+            choice = readInt("\n What do you want to update ? \n1. Name \n2. Age \n3. Address \n4. contact \n Enter your choice : ", 1, 4);
             switch (choice)
             {
             case 1:
-                printf("\n Enter Customer's Name :");
-                scanf("%19s", details[i].name);
+                readText("\n Enter Customer's Name :", details[i].name, sizeof(details[i].name));
                 break;
             case 2:
-                printf("\n Enter age :");
-                scanf("%d", &details[i].age);
-                while (details[i].age < 18 || details[i].age > 100)
-                {
-                    printf("\n Invalid Age.. Try Again....");
-                    printf("\n Enter age :");
-                    scanf("%d", &details[i].age);
-                }
+                details[i].age = readInt("\n Enter age :", 18, 100);
                 break;
             case 3:
-                printf("\n Enter Customer's Address :");
-                scanf("%49s", details[i].address);
+                readText("\n Enter Customer's Address :", details[i].address, sizeof(details[i].address));
                 break;
             case 4:
-                do
-                {
-                    printf("\n Enter contact number :");
-                    scanf("%10s", details[i].contact);
-                    digit = 1;
-
-                    for (j = 0; j < strlen(details[i].contact); j++)
-                    {
-                        if (isdigit(details[i].contact[j]) == 0)
-                        {
-                            digit = 0;
-                            break;
-                        }
-                    }
-                } while (strlen(details[i].contact) != 10 || digit == 0);
+                readContact(details[i].contact);
                 break;
             default:
                 printf("\n Invalid Choice.....");
@@ -301,32 +275,15 @@ int loadCustomers(struct Customer *details)
 int markPayment(struct Customer *details, int customers)
 {
     int id, i, found = 0, status;
-    printf("\n Enter Customer Id :");
-    scanf("%d", &id);
+    id = readInt("\n Enter Customer Id :", 1, 1000000);
     for (i = 0; i < customers; i++)
     {
         if (details[i].customer_id == id)
         {
             found = 1;
-            do
-            {
-                printf("\nPlease mark the payment status(1 for paid and 0 for unpaid) :");
-                scanf("%d", &status);
-                if (status == 0)
-                {
-                    details[i].payment_status = 0;
-                    printf("\nMarked as Unpaid......");
-                }
-                else if (status == 1)
-                {
-                    details[i].payment_status = 1;
-                    printf("\nMarked as paid......");
-                }
-                else
-                {
-                    printf("\nInavalid Input... Try Again...");
-                }
-            } while (status != 0 && status != 1);
+            status = readInt("\nPlease mark the payment status(1 for paid and 0 for unpaid) :", 0, 1);
+            details[i].payment_status = status;
+            printf(status == 1 ? "\nMarked as paid......" : "\nMarked as Unpaid......");
             return 0;
         }
     }

@@ -27,6 +27,8 @@ My first C programming project: a menu-driven electricity billing system.
 
 ## How to Use
 
+Windows only: the program uses `conio.h`.
+
 1. Clone or download this repository to your computer.
 2. Open the project folder in VS Code.
 3. Make sure GCC is installed and available in your terminal.

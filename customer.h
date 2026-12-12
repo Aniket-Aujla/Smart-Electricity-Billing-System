@@ -14,6 +14,8 @@
         int payment_status;
     };
 
+    int readLine(char *buf, int size);
+    int readInt(const char *prompt, int min, int max);
     int registerCustomer(struct Customer *details, int *customers);
     void searchCustomer(struct Customer *details, int customers);
     int updateCustomer(struct Customer *details, int customers);
