@@ -7,30 +7,20 @@
 int main()
 {
     struct Customer details[100];
-    int customers = 0, choice,result=0;
+    int customers = 0, choice;
     char cha;
 
     customers = loadCustomers(details);
     do
     {
-        do
-        {
-            printf("\n1. Register Customer"
-                   "\n2. Search Customer"
-                   "\n3. Update Customer"
-                   "\n4. Enter Meter Reading And Generate Bill"
-                   "\n5. View Bill"
-                   "\n6. Mark Payment"
-                   "\n7. Exit"
-                   "\nEnter your choice: ");
-            result = scanf("%d", &choice);
-            if(result==0)
-            {
-                printf("\nInvalid Input... Try Again...");
-                while ((cha = getchar()) != '\n' && cha != EOF);
-            }    
-
-        }while(result==0);
+        choice = readInt("\n1. Register Customer"
+                         "\n2. Search Customer"
+                         "\n3. Update Customer"
+                         "\n4. Enter Meter Reading And Generate Bill"
+                         "\n5. View Bill"
+                         "\n6. Mark Payment"
+                         "\n7. Exit"
+                         "\nEnter your choice: ", 1, 7);
         switch(choice)
         {
         case 1:
