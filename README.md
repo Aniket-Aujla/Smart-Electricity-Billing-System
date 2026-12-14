@@ -1,54 +1,104 @@
 # Smart Electricity Billing System
 
-My first C programming project: a menu-driven electricity billing system.
+A console-based Electricity Billing System developed in **C** using structures, functions, file handling, and modular programming.
+
+The project helps manage electricity customers, calculate bills according to predefined unit slabs, and track payment status.
 
 ## Features
-- Register new customers
-- Search customer records
-- Update customer details
-- Enter meter readings
-- Generate electricity bills using slab rates
-- View customer bills
-- Track payment status
-- Save and load customer records using file handling
+
+- Customer Registration
+- Unique Customer ID Generation
+- Customer Search
+- Customer Details Management
+- Electricity Bill Generation
+- Slab-Based Bill Calculation
+- Payment Status Management
+- File Handling for Data Storage
+- Modular Programming Using Header and Source Files
+- Automatic Compilation and Execution Using `run.exe`
+
+## Electricity Bill Calculation
+
+The bill is calculated according to the following slabs:
+
+| Units Consumed | Rate |
+|---|---|
+| 0–100 Units | ₹3 per unit |
+| 101–200 Units | ₹5 per additional unit |
+| Above 200 Units | ₹7 per additional unit |
+
+### Example
+
+For 250 units:
+
+- First 100 units = ₹300
+- Next 100 units = ₹500
+- Remaining 50 units = ₹350
+
+**Total Bill = ₹1,150**
 
 ## Technologies Used
-- C Programming
+
+- C Programming Language
+- GCC Compiler
+- File Handling
 - Structures
 - Functions
-- Arrays
-- File Handling
-- Standard C Libraries
+- Windows Command Prompt
 
-## Billing Slabs
-- 0–100 units: ₹3 per unit
-- 101–200 units: ₹5 per additional unit
-- Above 200 units: ₹7 per additional unit
+## Project Structure
 
-## How to Use
+```text
+Smart-Electricity-Billing-System/
+│
+├── main.c
+├── customer.c
+├── customer.h
+├── bill.c
+├── bill.h
+├── run.c
+├── run.exe
+├── .gitignore
+└── README.md
+```
 
-Windows only: the program uses `conio.h`.
+## How to Run
 
-1. Clone or download this repository to your computer.
-2. Open the project folder in VS Code.
-3. Make sure GCC is installed and available in your terminal.
-4. Compile the source files using:
+### Method 1: Automatic Compilation
 
-   ```bash
-   gcc main.c customer.c bill.c -o SMART_METER
-   ```
+1. Download or clone the repository.
+2. Ensure GCC is installed and accessible through PATH.
+3. Double-click `run.exe`.
+4. The launcher automatically compiles the project and executes the program.
 
-5. Run the compiled program:
+### Method 2: Manual Compilation
 
-   ```bash
-   .\SMART_METER.exe
-   ```
+Open a terminal in the project directory and execute:
 
-6. Use the menu to register customers, manage records, enter meter readings, generate bills, and track payments.
+```bash
+gcc main.c customer.c bill.c -o SMART_METER
+```
 
-### Data Storage
-Customer records are stored locally in `customers.dat` using C file handling. The program automatically loads saved records when started and saves changes after successful operations.
+Run the program:
 
+```bash
+SMART_METER.exe
+```
 
-## About
-This project was developed as a learning project to practice C programming and build a real-world application.
+## Requirements
+
+- Windows OS
+- GCC Compiler (MinGW or compatible)
+- Basic knowledge of C programming
+
+## Purpose
+
+This project was developed as a **BCA programming mini-project** to demonstrate practical implementation of C programming concepts, including structures, functions, modular programming, and file handling.
+
+## Author
+
+Aniket
+
+## License
+
+This project is open-source and available for educational purposes.
